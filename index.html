@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
-  <title>BooyahNet QR — Scan Voucher Hotspot</title>
+  <meta name="theme-color" content="#0f1115" />
+  <title>QR Scanner — Scan Voucher Hotspot</title>
   <link rel="stylesheet" href="style.css" />
   <!-- Fallback decoder untuk browser yang belum mendukung BarcodeDetector native -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
@@ -27,7 +27,7 @@
           </svg>
         </span>
         <div>
-          <h1>BooyahNet QR</h1>
+          <h1>QR Scanner</h1>
           <p>Scan QR Code Voucher Hotspot</p>
         </div>
       </div>
@@ -63,7 +63,11 @@
             </svg>
             <h2>Kamera Tidak Dapat Diakses</h2>
             <p id="error-message">Pastikan izin kamera diaktifkan dan halaman dibuka melalui HTTPS.</p>
-            <button id="btn-retry" type="button" class="btn btn-primary">Coba Lagi</button>
+            <div class="error-actions">
+              <button id="btn-retry" type="button" class="btn btn-primary">Coba Lagi</button>
+              <button id="btn-open-browser" type="button" class="btn btn-secondary">Buka di Browser</button>
+            </div>
+            <p id="browser-hint" class="error-hint" hidden></p>
           </div>
         </div>
 

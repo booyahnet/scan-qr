@@ -10,6 +10,8 @@
   const cameraError = document.getElementById("camera-error");
   const errorMessage = document.getElementById("error-message");
   const btnRetry = document.getElementById("btn-retry");
+  const btnOpenBrowser = document.getElementById("btn-open-browser");
+  const browserHint = document.getElementById("browser-hint");
 
   const resultModal = document.getElementById("result-modal");
   const resultValue = document.getElementById("result-value");
@@ -28,8 +30,10 @@
   let torchOn = false;
   let isScanning = false;
   let scanTimer = null;
+  let scanDelayTimer = null;
   let redirectTimer = null;
   let nativeDetector = null;
+  const MAX_SCAN_DIMENSION = 480;
 
   if ("BarcodeDetector" in window) {
     try {
@@ -74,6 +78,10 @@
     if (scanTimer) {
       cancelAnimationFrame(scanTimer);
       scanTimer = null;
+    }
+    if (scanDelayTimer) {
+      clearTimeout(scanDelayTimer);
+      scanDelayTimer = null;
     }
     if (currentStream) {
       currentStream.getTracks().forEach((track) => track.stop());
@@ -134,7 +142,27 @@
   function showCameraError(message) {
     setStatus("Kamera Error", "is-error");
     errorMessage.textContent = message;
+    browserHint.hidden = true;
     cameraError.hidden = false;
+  }
+
+  function openInExternalBrowser() {
+    const currentUrl = window.location.href;
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    if (isAndroid) {
+      const scheme = window.location.protocol.replace(":", "") || "https";
+      const intentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
+      window.location.href = intentUrl;
+    } else {
+      window.open(currentUrl, "_blank", "noopener");
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentUrl).catch(() => {});
+    }
+    browserHint.textContent = "Jika tidak terbuka otomatis, tempel link yang sudah disalin ke Chrome / Safari.";
+    browserHint.hidden = false;
   }
 
   function scheduleNextScan() {
@@ -153,10 +181,11 @@
       }
     }
 
-    // Beri jeda ringan ~120ms agar CPU hemat baterai namun tetap responsif
-    setTimeout(() => {
+    // Beri jeda ringan agar CPU tetap lega dan animasi selalu mulus
+    const delay = nativeDetector ? 120 : 180;
+    scanDelayTimer = setTimeout(() => {
       if (isScanning) scheduleNextScan();
-    }, 120);
+    }, delay);
   }
 
   async function decodeFromVideo() {
@@ -172,8 +201,13 @@
     }
 
     if (typeof window.jsQR === "function") {
-      const width = video.videoWidth;
-      const height = video.videoHeight;
+      // Perkecil resolusi canvas agar jsQR jauh lebih ringan dan tidak membuat UI lag
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const scale = Math.min(1, MAX_SCAN_DIMENSION / Math.max(vw, vh));
+      const width = Math.max(1, Math.round(vw * scale));
+      const height = Math.max(1, Math.round(vh * scale));
+
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -284,6 +318,7 @@
 
   // Event Listeners
   btnRetry.addEventListener("click", startCamera);
+  btnOpenBrowser.addEventListener("click", openInExternalBrowser);
 
   btnRescan.addEventListener("click", () => {
     clearTimeout(redirectTimer);

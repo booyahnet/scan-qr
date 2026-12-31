@@ -1,4 +1,4 @@
-# BooyahNet QR
+# QR Scanner Hotspot
 
 Pemindai QR Code voucher hotspot MikroTik (terinspirasi dari `laksa19.github.io/myqr`) dengan **animasi laser scan** dan **deteksi otomatis** saat kamera diarahkan ke QR Code.
 
@@ -19,7 +19,7 @@ Pemindai QR Code voucher hotspot MikroTik (terinspirasi dari `laksa19.github.io/
 2. **Tambahkan domain ke Walled Garden MikroTik** (via Terminal WinBox) agar bisa diakses sebelum login:
    ```mikrotik
    /ip hotspot walled-garden ip
-   add action=accept comment="BooyahNet QR Scanner" disabled=no dst-host=DOMAIN-ANDA
+   add action=accept comment="Hotspot QR Scanner" disabled=no dst-host=DOMAIN-ANDA
    ```
    > Jika memakai fallback `jsQR` untuk browser lama (seperti iOS Safari), tambahkan juga `cdn.jsdelivr.net` ke walled-garden atau unduh `jsQR.min.js` ke folder proyek.
 
