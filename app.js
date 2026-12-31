@@ -9,7 +9,6 @@
 
   const cameraError = document.getElementById("camera-error");
   const errorMessage = document.getElementById("error-message");
-  const btnRetry = document.getElementById("btn-retry");
   const btnOpenBrowser = document.getElementById("btn-open-browser");
   const browserHint = document.getElementById("browser-hint");
 
@@ -59,7 +58,10 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.14,
+      );
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
@@ -100,7 +102,9 @@
     setStatus("Memulai kamera...");
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showCameraError("Browser tidak mendukung akses kamera atau halaman tidak dibuka melalui HTTPS.");
+      showCameraError(
+        "Browser tidak mendukung akses kamera atau halaman tidak dibuka melalui HTTPS.",
+      );
       return;
     }
 
@@ -152,7 +156,8 @@
 
     if (isAndroid) {
       const scheme = window.location.protocol.replace(":", "") || "https";
-      const intentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
+      const fallback = encodeURIComponent(currentUrl);
+      const intentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=${scheme};action=android.intent.action.VIEW;S.browser_fallback_url=${fallback};end`;
       window.location.href = intentUrl;
     } else {
       window.open(currentUrl, "_blank", "noopener");
@@ -161,7 +166,8 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(currentUrl).catch(() => {});
     }
-    browserHint.textContent = "Jika tidak terbuka otomatis, tempel link yang sudah disalin ke Chrome / Safari.";
+    browserHint.textContent =
+      "Jika tidak terbuka otomatis, tempel link yang sudah disalin ke Chrome / Safari.";
     browserHint.hidden = false;
   }
 
@@ -317,7 +323,6 @@
   }
 
   // Event Listeners
-  btnRetry.addEventListener("click", startCamera);
   btnOpenBrowser.addEventListener("click", openInExternalBrowser);
 
   btnRescan.addEventListener("click", () => {
