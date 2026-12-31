@@ -10,6 +10,7 @@
   const cameraError = document.getElementById("camera-error");
   const errorMessage = document.getElementById("error-message");
   const btnOpenBrowser = document.getElementById("btn-open-browser");
+  const manualUrlInput = document.getElementById("manual-url-input");
   const browserHint = document.getElementById("browser-hint");
 
   const resultModal = document.getElementById("result-modal");
@@ -143,16 +144,66 @@
     }
   }
 
+  function isIOSDevice() {
+    return (
+      /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Lanjut ke fallback execCommand
+      }
+    }
+    try {
+      manualUrlInput.value = text;
+      manualUrlInput.hidden = false;
+      manualUrlInput.focus();
+      manualUrlInput.select();
+      manualUrlInput.setSelectionRange(0, text.length);
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    }
+  }
+
   function showCameraError(message) {
     setStatus("Kamera Error", "is-error");
     errorMessage.textContent = message;
-    browserHint.hidden = true;
+
+    if (isIOSDevice()) {
+      btnOpenBrowser.textContent = "Salin Link untuk Safari";
+      manualUrlInput.value = window.location.href;
+      manualUrlInput.hidden = false;
+      browserHint.textContent =
+        "Captive portal iPhone/iPad memblokir kamera & buka Safari otomatis. Salin link di atas, ketuk Batal → Gunakan Tanpa Internet, lalu buka di Safari.";
+      browserHint.hidden = false;
+    } else {
+      btnOpenBrowser.textContent = "Buka di Browser";
+      manualUrlInput.hidden = true;
+      browserHint.hidden = true;
+    }
+
     cameraError.hidden = false;
   }
 
-  function openInExternalBrowser() {
+  async function openInExternalBrowser() {
     const currentUrl = window.location.href;
     const isAndroid = /Android/i.test(navigator.userAgent);
+
+    if (isIOSDevice()) {
+      const copied = await copyText(currentUrl);
+      btnOpenBrowser.textContent = copied ? "Link Tersalin!" : "Pilih & Salin Link";
+      setTimeout(() => {
+        btnOpenBrowser.textContent = "Salin Link untuk Safari";
+      }, 2000);
+      return;
+    }
 
     if (isAndroid) {
       const scheme = window.location.protocol.replace(":", "") || "https";
@@ -163,9 +214,7 @@
       window.open(currentUrl, "_blank", "noopener");
     }
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(currentUrl).catch(() => {});
-    }
+    await copyText(currentUrl);
     browserHint.textContent =
       "Jika tidak terbuka otomatis, tempel link yang sudah disalin ke Chrome / Safari.";
     browserHint.hidden = false;

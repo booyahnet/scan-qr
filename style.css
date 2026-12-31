@@ -350,6 +350,22 @@ body {
   line-height: 1.4;
 }
 
+.manual-url-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface-2);
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.manual-url-input[hidden] {
+  display: none;
+}
+
 .btn {
   border: none;
   border-radius: 10px;
